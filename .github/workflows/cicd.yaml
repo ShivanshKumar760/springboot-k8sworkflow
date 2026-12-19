@@ -24,13 +24,10 @@ jobs:
           tags: shivansh760/crud-app:${{ github.sha }}        # a unique tag per commit, never "latest"
       - name: Point the manifests at the new image
         run: |
-          sed -i -E "s|(image:[[:space:]]*\"?shivansh760/crud-app:)[^\"[:space:]]+(\"?)|\1${GITHUB_SHA}\2|" k8s/deployment.yaml
+          sed -i -E "s|(image:[[:space:]]*\"?shivansh760/crud-app)(:[^\"[:space:]]+)?(\"?)|\1:${GITHUB_SHA}\3|" k8s/deployment.yaml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet k8s/deployment.yaml; then
             git commit -am "deploy: crud-app ${GITHUB_SHA}"
             git push
-          else
-            echo "No image line matched or tag already up to date in k8s/deployment.yaml"
-            grep -n "image:" k8s/deployment.yaml || true
           fi
