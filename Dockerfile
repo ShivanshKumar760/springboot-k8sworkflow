@@ -5,7 +5,12 @@ COPY pom.xml .
 COPY src ./src
 
 # Uses BuildKit cache mount to persist Maven dependencies across builds
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -q -DskipTests \
+    -Dmaven.artifact.threads=1 \
+    -Daether.connector.http.retryHandler.count=5 \
+    -Daether.transport.http.userAgent="Maven-CI-Build" \
+    package
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
