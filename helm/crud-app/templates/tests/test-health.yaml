@@ -1,0 +1,16 @@
+# `helm test <release>` runs this pod once: it must be able to fetch the readiness endpoint through the Service.
+# (Readiness includes the database, so this also proves the app can reach Postgres.)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "crud.name" . }}-test
+  labels:
+    {{- include "crud.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  restartPolicy: Never
+  containers:
+    - name: wget
+      image: busybox:1.37
+      command: ["wget", "-qO-", "http://{{ include "crud.name" . }}/actuator/health/readiness"]

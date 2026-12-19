@@ -1,0 +1,6 @@
+apiVersion: v2
+name: crud-app
+description: Spring Boot CRUD API (Spring Security JWT + JPA/Hibernate) with PostgreSQL, exposed by an Ingress or a Gateway API route
+type: application
+version: 0.1.0          # version of the CHART (bump when templates change)
+appVersion: "1.0"       # version of the APP (the image tag, informational)

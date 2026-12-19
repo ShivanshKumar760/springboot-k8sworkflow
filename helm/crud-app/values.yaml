@@ -1,0 +1,53 @@
+# ---- the app --------------------------------------------------------------------------------
+image:
+  repository: shivansh760/crud-app
+  tag: "latest"
+  pullPolicy: IfNotPresent
+replicaCount: 2                   # ignored when autoscaling.enabled is true
+containerPort: 8080
+# Name of a Secret you create with `kubectl create secret`
+# (JWT_SECRET, SPRING_DATASOURCE_URL/USERNAME/PASSWORD). Never put secrets in values.
+existingSecret: app-secret
+resources:
+  requests: { cpu: 250m, memory: 384Mi }
+  limits:   { cpu: 1000m, memory: 512Mi }
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 60
+
+# ---- PostgreSQL (one pod, fine for learning; use a managed database for real data) --------------
+postgres:
+  enabled: true
+  image: postgres:17-alpine
+  existingSecret: db-secret       # POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB (created with kubectl)
+  storage: 2Gi
+  storageClassName: local-path
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits:   { memory: 512Mi }
+
+# ---- how the world reaches the app ---------------------------------------------------------------
+exposure:
+  type: ingress                   # ingress | gateway | none
+host: crud.multicluster.uk            # set with --set host=...
+tls:
+  enabled: true
+  secretName: crud-tls
+  clusterIssuer: ""               # ONLY when issuer.create=false: the name of an issuer that already exists (§7.6)
+
+# ---- Let's Encrypt issuer, created by this chart (needs cert-manager installed first, §7.6 step 1) ------
+issuer:
+  create: true                    # false = use an issuer you made yourself (set tls.clusterIssuer)
+  kind: Issuer                    # Issuer (namespaced, one per release, recommended) | ClusterIssuer (cluster-wide)
+  name: letsencrypt               # the chart creates <name>-staging and <name>-prod
+  email: shivanshkumar760@gmail.com                       # REQUIRED when create=true: Let's Encrypt account / expiry notices
+  environment: staging            # which one the Ingress/Gateway uses: staging (test) | prod (real). Start with staging
+ingress:
+  className: traefik              # also used by the chart's Let's Encrypt solver (issuer.yaml)
+gateway:
+  name: web                      # must match the Gateway name in the issuer's solver (k8s/gateway/40-issuers.yaml)
+  httpPort: 8000                  # Traefik's internal "web" entrypoint
+  httpsPort: 8443                 # Traefik's internal "websecure" entrypoint
+  redirectHttpToHttps: false      # turn on only AFTER the certificate is Ready

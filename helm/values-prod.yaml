@@ -1,0 +1,12 @@
+# Only NON-secret settings live in a values file, so it is safe to keep in Git.
+image:
+  repository: shivansh760/crud-app
+  tag: "latest"
+host: crud.multicluster.uk
+exposure:
+  type: ingress                  # change to "gateway" in section 10.8
+issuer:
+  email: shivanshkumar760@gmail.com         # Let's Encrypt account email (required)
+  environment: prod           # start with staging; switch to prod after it works (§10.7)
+tls:
+  secretName: crud-tls

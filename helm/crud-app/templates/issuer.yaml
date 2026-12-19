@@ -1,0 +1,35 @@
+{{- if and .Values.issuer.create .Values.tls.enabled (ne .Values.exposure.type "none") }}
+{{- $root := . }}
+{{- /* Two ACME accounts: staging (browsers don't trust it, no strict limits) and prod (the real certificate). */}}
+{{- range $env, $server := dict "staging" "https://acme-staging-v02.api.letsencrypt.org/directory" "prod" "https://acme-v02.api.letsencrypt.org/directory" }}
+---
+apiVersion: cert-manager.io/v1
+kind: {{ $root.Values.issuer.kind }}
+metadata:
+  name: {{ printf "%s-%s" $root.Values.issuer.name $env }}
+  {{- if eq $root.Values.issuer.kind "Issuer" }}
+  namespace: {{ $root.Release.Namespace }}
+  {{- end }}
+  labels:
+    {{- include "crud.labels" $root | nindent 4 }}
+spec:
+  acme:
+    server: {{ $server }}
+    email: {{ required "issuer.email is required when issuer.create=true (the Let's Encrypt account email)" $root.Values.issuer.email | quote }}
+    privateKeySecretRef:
+      name: {{ printf "%s-%s-account" $root.Values.issuer.name $env }}
+    solvers:
+      - http01:
+          {{- if eq $root.Values.exposure.type "gateway" }}
+          gatewayHTTPRoute:
+            parentRefs:
+              - kind: Gateway
+                name: {{ $root.Values.gateway.name }}
+                namespace: {{ $root.Release.Namespace }}
+                sectionName: http
+          {{- else }}
+          ingress:
+            ingressClassName: {{ $root.Values.ingress.className }}
+          {{- end }}
+{{- end }}
+{{- end }}
