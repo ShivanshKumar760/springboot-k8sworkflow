@@ -18,7 +18,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}         # a Docker Hub access token, not your password
       - uses: docker/build-push-action@v6
         with:
-          context: app
+          context: .
           platforms: linux/amd64                           # what the droplets run
           push: true
           tags: shivansh760/crud-app:${{ github.sha }}        # a unique tag per commit, never "latest"
