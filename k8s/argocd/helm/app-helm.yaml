@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: crud-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ShivanshKumar760/springboot-k8sworkflow.git 
+    targetRevision: master
+    path: helm/crud-app              # the chart (§10.3)
+    helm:
+      releaseName: crud-app
+      valueFiles:
+        - ../values-prod.yaml        # helm/values-prod.yaml, relative to the chart folder (§10.5). Non-secret values only
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: crud
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff: { duration: 10s, factor: 2, maxDuration: 3m }

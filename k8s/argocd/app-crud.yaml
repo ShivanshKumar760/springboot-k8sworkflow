@@ -7,7 +7,7 @@ spec:
   project: default 
   source: 
     repoURL: https://github.com/ShivanshKumar760/springboot-k8sworkflow.git 
-    targetRevision: main 
+    targetRevision: master
     path: k8s 
     directory:
       recurse: false 
@@ -20,7 +20,7 @@ spec:
       prune: true 
       selfHeal: true 
     syncOptions:
-      - CreatedNamespace=true 
+      - CreateNamespace=true 
       - RespectIgnoreDifferences=true 
     retry:
       limit: 5
