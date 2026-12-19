@@ -24,7 +24,7 @@ jobs:
           tags: shivansh760/crud-app:${{ github.sha }}        # a unique tag per commit, never "latest"
       - name: Point the manifests at the new image
         run: |
-          # Plain YAML (§11.6): change the image line in k8s/20-app.yaml
+          # Plain YAML (§11.6): change the image line in k8s/deployment.yaml
           sed -i -E "s#(image: shivansh760/crud-app:)[^ ]*#\1${GITHUB_SHA}#" k8s/deployment.yaml
           # Helm (§11.7) instead: change the tag in helm/values-prod.yaml
           #   sed -i -E "s#^(  tag: ).*#\lastest\"${GITHUB_SHA}\"#" helm/values-prod.yaml
